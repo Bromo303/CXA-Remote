@@ -79,5 +79,12 @@ Branchement direct, **sans résistance** : avec 1 kΩ en série, l'entrée de l'
 | `ui.js` | page web « CXA Remote » embarquée dans le firmware |
 | `secrets.example.yaml` | modèle de `secrets.yaml` (valeurs factices) |
 | `docs/schema-montage.svg` | schéma de câblage |
+| `LICENSE` | licence MIT |
 
 HomeKit repose sur [HAP-ESPHome](https://github.com/rednblkx/HAP-ESPHome).
+
+## Licence
+
+Le code de ce dépôt est sous **licence MIT** (voir [`LICENSE`](LICENSE)) : vous pouvez le réutiliser, le modifier et le partager librement, en gardant la mention de copyright.
+
+Il ne contient aucun code repris d'autres projets. Le firmware compilé, lui, intègre [ESPHome](https://github.com/esphome/esphome) et [HAP-ESPHome](https://github.com/rednblkx/HAP-ESPHome), dont la partie C++ est sous GPLv3 : si vous distribuez un firmware déjà compilé (fichier `.bin`), c'est la GPLv3 qui s'applique à cet ensemble.
