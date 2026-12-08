@@ -1,0 +1,16 @@
+# Secrets (Wi-Fi, mots de passe, code HomeKit) : ne jamais publier
+secrets.yaml
+
+# Fichiers générés par ESPHome
+.esphome/
+build/
+*.bin
+*.elf
+
+# Sauvegardes et fichiers de travail
+*.v*.yaml
+*.v*.h
+*.v*.js
+*.log
+cfg.err
+_travail/

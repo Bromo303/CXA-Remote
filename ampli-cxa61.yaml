@@ -1,0 +1,221 @@
+# =====================================================================
+#  CXA Remote : Cambridge Audio CXA61 → HomeKit, via la prise « IR In »
+#  ESP32 + ESPHome + HAP-ESPHome, sans Home Assistant
+#
+#  Câblage : GPIO4 (D4) ──────── pointe du jack 3,5 mm, dans IR In
+#            GND        ──────── manchon du jack
+#
+#  Signal : RC5 à 36 kHz, logique normale, sortie bridée (voir ir_cxa.h).
+#  Codes Cambridge : système 25 = marche/veille, système 16 = volume, muet, entrées.
+#  HomeKit : un seul appareil de type Téléviseur (voir tv_homekit.h).
+# =====================================================================
+
+substitutions:
+  trames_marche: "3"       # trames par appui Marche / Veille
+  trames_muet: "3"         # trames par appui Muet
+  trames_volume: "1"       # trames par appui Volume (1 = un cran)
+  trames_entree: "3"       # trames par appui Entrée
+  # Code d'appairage HomeKit, lu dans secrets.yaml : il sert à HomeKit et
+  # s'affiche sur la page web (jamais écrit en dur dans ce fichier).
+  homekit_code: !secret homekit_code
+
+esphome:
+  name: ampli-cxa61
+  friendly_name: Ampli CXA61
+  min_version: 2026.1.5    # minimum demandé par HAP-ESPHome
+  includes:
+    - ir_cxa.h
+    - tv_homekit.h
+  on_boot:
+    priority: 600
+    then:
+      - lambda: |-
+          ir_cxa::init();  // GPIO4 à 0 V, aucun envoi au démarrage
+          // Accessoire HomeKit unique « Ampli » (Téléviseur), créé avant le démarrage de HomeKit
+          cxa_tv::demarrer(${trames_marche}, ${trames_volume}, ${trames_muet}, ${trames_entree}, "Ampli");
+
+esp32:
+  board: esp32dev
+  flash_size: 4MB
+  framework:
+    type: esp-idf          # HAP-ESPHome exige ESP-IDF (pas Arduino)
+    sdkconfig_options:     # options recommandées par la doc HAP-ESPHome
+      CONFIG_COMPILER_OPTIMIZATION_SIZE: y
+      CONFIG_LWIP_MAX_SOCKETS: "16"
+      CONFIG_MBEDTLS_HKDF_C: y
+
+# Composants HomeKit, épinglés sur une version précise
+external_components:
+  - source: github://rednblkx/HAP-ESPHome@6e3c80f7dc5a7cb0b363bf291c4bd527140b87e7
+    components: [homekit, homekit_base]
+    refresh: never
+
+logger:
+  level: DEBUG
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Si le Wi-Fi ne répond pas, l'ESP32 crée son propre réseau
+  # « Ampli-CXA61 Secours » pour reconfigurer le Wi-Fi depuis l'iPhone.
+  ap:
+    ssid: "Ampli-CXA61 Secours"
+    password: !secret fallback_password
+
+captive_portal:
+
+# Mises à jour par Wi-Fi
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# Page web sur mesure : http://ampli-cxa61.local
+web_server:
+  port: 80
+  version: 3
+  js_url: ""               # pas d'interface ESPHome venue d'internet
+  js_include: ui.js        # page embarquée dans le firmware
+
+# LED bleue de la carte (GPIO2) : elle clignote à chaque envoi.
+output:
+  - platform: gpio
+    id: led_bleue
+    pin: GPIO2
+
+script:
+  - id: flash_led
+    mode: restart
+    then:
+      - output.turn_on: led_bleue
+      - delay: 200ms
+      - output.turn_off: led_bleue
+
+  # Une commande IR = un appui ; les envois sont mis en file, jamais superposés.
+  - id: envoyer_ir
+    mode: queued
+    parameters:
+      systeme: int
+      commande: int
+      trames: int
+      nom: string
+    then:
+      - script.execute: flash_led
+      - lambda: ir_cxa::appui(systeme, commande, trames, nom.c_str());
+
+# Ordres reçus de HomeKit : envoyés en IR depuis la boucle ESPHome.
+# Après une mise en marche, cxa_tv attend 3 s que l'ampli démarre.
+interval:
+  - interval: 50ms
+    then:
+      - lambda: |-
+          cxa_tv::traiter([](int systeme, int commande, int trames, const std::string &nom) {
+            id(envoyer_ir)->execute(systeme, commande, trames, nom);
+          });
+
+# Boutons de la page web (ils tiennent aussi HomeKit à jour)
+button:
+  - platform: template
+    name: "Marche"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 25, commande: 14, trames: "${trames_marche}", nom: "Marche" }
+      - lambda: cxa_tv::etat_marche(true);
+  - platform: template
+    name: "Veille"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 25, commande: 15, trames: "${trames_marche}", nom: "Veille" }
+      - lambda: cxa_tv::etat_marche(false);
+  - platform: template
+    name: "Muet"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 13, trames: "${trames_muet}", nom: "Muet" }
+  - platform: template
+    name: "Volume Plus"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 16, trames: "${trames_volume}", nom: "Volume +" }
+  - platform: template
+    name: "Volume Moins"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 17, trames: "${trames_volume}", nom: "Volume -" }
+  - platform: template
+    name: "Entrée A1"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 100, trames: "${trames_entree}", nom: "Entrée A1" }
+      - lambda: cxa_tv::etat_entree(1);
+  - platform: template
+    name: "Entrée A2"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 101, trames: "${trames_entree}", nom: "Entrée A2" }
+      - lambda: cxa_tv::etat_entree(2);
+  - platform: template
+    name: "Entrée A3"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 102, trames: "${trames_entree}", nom: "Entrée A3" }
+      - lambda: cxa_tv::etat_entree(3);
+  - platform: template
+    name: "Entrée A4"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 103, trames: "${trames_entree}", nom: "Entrée A4" }
+      - lambda: cxa_tv::etat_entree(4);
+  - platform: template
+    name: "Entrée D1"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 105, trames: "${trames_entree}", nom: "Entrée D1" }
+      - lambda: cxa_tv::etat_entree(5);
+  - platform: template
+    name: "Entrée D2"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 106, trames: "${trames_entree}", nom: "Entrée D2" }
+      - lambda: cxa_tv::etat_entree(6);
+  - platform: template
+    name: "Entrée D3"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 107, trames: "${trames_entree}", nom: "Entrée D3" }
+      - lambda: cxa_tv::etat_entree(7);
+  - platform: template
+    name: "Entrée USB"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 114, trames: "${trames_entree}", nom: "Entrée USB" }
+      - lambda: cxa_tv::etat_entree(8);
+  - platform: template
+    name: "Entrée Bluetooth"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 115, trames: "${trames_entree}", nom: "Entrée Bluetooth" }
+      - lambda: cxa_tv::etat_entree(9);
+  - platform: template
+    name: "Entrée MP3"
+    on_press:
+      - script.execute: { id: envoyer_ir, systeme: 16, commande: 108, trames: "${trames_entree}", nom: "Entrée MP3" }
+      - lambda: cxa_tv::etat_entree(10);
+
+  # Oublie tous les appairages HomeKit (masqué de la page web)
+  - platform: homekit_base
+    factory_reset:
+      name: "Réinitialiser HomeKit"
+      internal: true
+
+  - platform: restart
+    name: "Redémarrer l'ESP32"
+
+# Code HomeKit affiché sur la page web (même valeur que setup_code)
+text_sensor:
+  - platform: template
+    name: "Code HomeKit"
+    icon: mdi:home-automation
+    update_interval: 1h
+    lambda: return {"${homekit_code}"};
+
+# ---------------------------------------------------------------------
+#  HomeKit (HAP-ESPHome) : l'ESP32 est un seul accessoire « Ampli »
+#  de type Téléviseur, construit dans tv_homekit.h.
+# ---------------------------------------------------------------------
+homekit_base:
+  setup_code: ${homekit_code}
+  meta:
+    name: "Ampli CXA61"
+    manufacturer: "Cambridge Audio"
+    model: "CXA61 via ESP32"
+    fw_rev: "2.1.0"          # à augmenter quand la structure HomeKit change
+
+# Aucun accessoire HAP-ESPHome classique : tout passe par tv_homekit.h.
+# (Le bloc reste nécessaire, homekit_base s'appuie sur ses fichiers.)
+homekit: {}
