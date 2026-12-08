@@ -1,6 +1,6 @@
 # CXA Remote
 
-Commander un amplificateur **Cambridge Audio CXA61** depuis **HomeKit** (app Maison, Siri, Centre de contrôle) avec un simple **ESP32**, sans Home Assistant ni pont supplémentaire.
+Commander un amplificateur **Cambridge Audio CXA61** (et, en principe, toute la série CXA) depuis **HomeKit** (app Maison, Siri, Centre de contrôle) avec un simple **ESP32**, sans Home Assistant ni pont supplémentaire.
 
 L'ESP32 se branche sur la prise **IR In** à l'arrière de l'ampli et envoie les mêmes codes RC5 que la télécommande d'origine. La télécommande et l'Apple TV continuent de fonctionner normalement.
 
@@ -13,6 +13,17 @@ L'ESP32 se branche sur la prise **IR In** à l'arrière de l'ampli et envoie les
   - dans la **Télécommande** du Centre de contrôle : les boutons de volume de l'iPhone (ou haut / bas) règlent le volume, le bouton central ou lecture/pause coupe le son.
 - **Page web** intégrée (`http://ampli-cxa61.local`), pensée pour l'iPhone, avec les mêmes commandes et le code d'appairage HomeKit.
 - **Mises à jour par Wi-Fi** (OTA) après le premier flash par USB.
+
+## Compatibilité
+
+| Ampli | État |
+|---|---|
+| **CXA61** | testé : tout fonctionne |
+| **CXA81**, **CXA81 Mk II** | devrait fonctionner tel quel : même manuel, même télécommande et même prise **IR In** que le CXA61. Pas d'entrée MP3 en façade (le bouton MP3 ne fera rien). |
+| **CXA60**, **CXA80** (génération précédente) | probablement compatibles, s'ils ont la prise IR In ; non testé |
+| Autres amplis Cambridge Audio | Cambridge reprend en général les mêmes codes RC5 d'un ampli à l'autre : marche, veille, volume et muet ont de bonnes chances de fonctionner si l'ampli a une entrée IR. Les codes des entrées peuvent différer. |
+
+Vous l'avez essayé sur un autre modèle ? Ouvrez une *issue* pour dire ce qui marche et ce qui ne marche pas : ce tableau sera complété.
 
 ## Matériel
 
