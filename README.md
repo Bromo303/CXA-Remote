@@ -13,6 +13,7 @@ L'ESP32 se branche sur la prise **IR In** à l'arrière de l'ampli et envoie les
   - deux boutons **Volume plus** et **Volume moins** dans le même appareil (ils se remettent à off tout seuls), utilisables dans les scènes, les Raccourcis et avec Siri ;
   - à l'intérieur, la liste des entrées (A1, A2, A3, A4, D1, D2, D3, USB, Bluetooth, MP3), qu'on peut renommer ou masquer ;
   - dans la **Télécommande** du Centre de contrôle : les boutons de volume de l'iPhone (ou haut / bas) règlent le volume, le bouton central ou lecture/pause coupe le son.
+- **L'ampli suit l'Apple TV** : il s'allume quand l'Apple TV se réveille et se met en veille quand elle s'endort, en une seconde environ. Une synchro à faire une fois depuis la page web (voir [plus bas](#lampli-suit-lapple-tv)).
 - **État réel** (avec le second jack dans Trigger Out) : si l'ampli est allumé ou mis en veille par sa télécommande, son bouton ou l'Apple TV, la tuile HomeKit et la page web suivent.
 - **Page web** intégrée (`http://ampli-cxa61.local`), pensée pour l'iPhone : fond noir, halo « aurore » autour de l'ampli quand il est allumé, touches façon Centre de contrôle, code d'appairage HomeKit. Elle s'ajoute à l'écran d'accueil comme une app, avec sa propre icône (Safari → Partager → **Sur l'écran d'accueil**).
 - **Mises à jour par Wi-Fi** (OTA) après le premier flash par USB.
@@ -75,6 +76,37 @@ Le CXA61 donne **12 V** sur Trigger Out tant qu'il est allumé, 0 V en veille. U
    ```
 4. Dans l'app Maison : **Ajouter un accessoire → Plus d'options → Ampli CXA61**, puis saisir votre code HomeKit (il s'affiche aussi sur la page web de l'ESP32).
 
+## L'ampli suit l'Apple TV
+
+### À quoi ça sert
+
+Une Apple TV branchée sur la télé envoie le son à l'ampli (sortie optique ou HDMI ARC de la télé). Mais le CXA61 n'a pas de HDMI : l'Apple TV ne peut pas l'allumer ni le mettre en veille, et il faut prendre sa télécommande à chaque fois.
+
+Avec la synchro, l'ESP32 écoute l'Apple TV sur le réseau :
+
+- vous réveillez l'Apple TV (télécommande, iPhone, Siri…) : l'ampli s'allume ;
+- l'Apple TV se met en veille (à la main ou toute seule) : l'ampli passe en veille.
+
+Ça réagit en une seconde environ. Rien n'est installé sur l'Apple TV et aucun compte n'est nécessaire.
+
+### Synchroniser (une seule fois)
+
+1. Allumez l'Apple TV. Elle doit être sur le même réseau que l'ESP32.
+2. Ouvrez la page web de l'ESP32. Dans la carte **Ampli**, appuyez sur **Synchroniser** sur la ligne **Apple TV**.
+3. La télé affiche un code à 4 chiffres : tapez-le sur la page. Il part tout seul au 4e chiffre.
+4. La page affiche « Apple TV synchronisée ✓ », et l'interrupteur **Suivre l'Apple TV** s'allume tout seul.
+
+Si l'Apple TV ne répond pas en 30 secondes (éteinte, autre réseau), la recherche s'arrête et le bouton **Synchroniser** revient.
+
+### Bon à savoir
+
+- **Suivre l'Apple TV** coupé : l'ESP32 ne se connecte plus du tout à l'Apple TV, et la mémoire est rendue.
+- Avec le jack Trigger Out, rien n'est envoyé si l'ampli est déjà dans le bon état, par exemple déjà allumé quand l'Apple TV se réveille.
+- **Journal et système → Apple TV** regroupe le reste : l'interrupteur **Afficher dans la carte Ampli** (coupez-le si vous n'avez pas d'Apple TV, la ligne disparaît de la page), l'état de la liaison, la cause du dernier redémarrage et **Oublier l'Apple TV**.
+- Les identifiants de la synchro restent dans la mémoire flash de l'ESP32 et ne sont jamais affichés. **Oublier l'Apple TV** les efface (il faudra refaire la synchro).
+- Une synchro ratée n'enregistre rien : il suffit de réessayer.
+- Testé avec une Apple TV 4K (2e génération).
+
 ## Détails techniques
 
 - Protocole : **RC5** (demi-bit de 889 µs), porteuse **36 kHz**, logique normale (repos à 0 V), émis bit à bit sur GPIO4 (`ir_cxa.h`).
@@ -98,6 +130,16 @@ Le CXA61 donne **12 V** sur Trigger Out tant qu'il est allumé, 0 V en veille. U
 - État réel : `Tension Trigger Out` (ADC sur GPIO33, ×5) donne `Ampli allumé` au-dessus de 3 V, qui met à jour la tuile HomeKit. 8 s après un ordre marche ou veille, la tuile reprend l'état lu (si l'ampli n'a pas réagi, elle ne reste pas sur un état faux). Tant que Trigger Out n'a jamais été vu à 12 V, la tuile suit les ordres envoyés.
 - Si vous modifiez la structure HomeKit (services, entrées…), augmentez `fw_rev` dans `homekit_base > meta` : c'est ce qui indique à l'iPhone de relire l'appareil.
 
+### Apple TV
+
+- Protocole **Companion** d'Apple, celui de l'app Télécommande de l'iPhone, écrit en C++ d'après [pyatv](https://github.com/postlund/pyatv) (`atv_companion.h`).
+- Synchro : appairage SRP-3072 / SHA-512 (le code affiché sur la télé), puis à chaque connexion une vérification X25519 / Ed25519 / HKDF-SHA512 et des trames chiffrées ChaCha20-Poly1305.
+- L'ESP32 s'abonne aux événements `SystemStatus` / `TVSystemStatus` : l'Apple TV prévient elle-même à chaque veille et à chaque réveil, rien n'est interrogé en boucle.
+- Tout tourne dans une tâche FreeRTOS à part (pile de 9 Ko), qui n'existe que pendant la synchro ou quand **Suivre l'Apple TV** est allumé. Elle vérifie la mémoire libre avant chaque étape gourmande. Si la mémoire manque plus de 3 secondes, elle lâche l'Apple TV, rend sa pile et réessaie une minute plus tard, plutôt que de laisser l'ESP32 se bloquer.
+- **Mémoire** : la synchro demande nettement plus de mémoire que l'écoute (calcul SRP sur des nombres de 3072 bits). Sur cette configuration, il y en a assez. Si vous ajoutez des fonctions gourmandes, le Bluetooth en particulier, mettez-les en pause tant que `atv::synchro_en_cours()` est vrai. Et si elles peuvent s'effacer quand la mémoire manque, mettez `atv::autre_a_liberer` à vrai tant qu'elles tournent : l'Apple TV gardera alors sa liaison et ce sont elles qui céderont. Attention, le capteur de mémoire libre du composant `debug` d'ESPHome compte aussi l'IRAM : il affiche environ 28 Ko de plus que ce que `malloc` peut vraiment utiliser.
+- **Bug de HAP-ESPHome contourné** : son constructeur donne à libsodium l'adresse d'une structure locale comme générateur aléatoire (`randombytes_set_implementation`). Le premier tirage fait alors planter l'ESP32 (`InstrFetchProhibited`, PC `0x0000000C`). `atv::reparer_alea()` redonne à libsodium le générateur matériel de l'ESP32 avant toute synchro.
+- Le capteur texte « Apple TV diagnostic » indique la cause du dernier redémarrage et, après un plantage, l'étape où était la tâche Apple TV. Le relevé de plantage d'ESPHome est recopié dans le journal de la page.
+
 ### À savoir sur les autres prises du CXA61
 
 - **Control Bus IN** (RCA) : RC5 sans porteuse, logique positive. Le CXA61 n'y accepte que le volume.
@@ -112,6 +154,7 @@ Le CXA61 donne **12 V** sur Trigger Out tant qu'il est allumé, 0 V en veille. U
 | `ampli-cxa61.yaml` | configuration ESPHome et HomeKit |
 | `ir_cxa.h` | émission RC5 à 36 kHz sur GPIO4 |
 | `tv_homekit.h` | appareil HomeKit unique de type Téléviseur (marche, entrées, volume, muet) |
+| `atv_companion.h` | liaison avec l'Apple TV (synchro, veille et réveil) |
 | `ui.js` | page web « CXA Remote » embarquée dans le firmware, avec son icône d'écran d'accueil |
 | `secrets.example.yaml` | modèle de `secrets.yaml` (valeurs factices) |
 | `docs/schema-montage.svg` | schéma de câblage (IR In et Trigger Out) |
@@ -125,4 +168,4 @@ HomeKit repose sur [HAP-ESPHome](https://github.com/rednblkx/HAP-ESPHome).
 
 Le code de ce dépôt est sous **licence MIT** (voir [`LICENSE`](LICENSE)) : vous pouvez le réutiliser, le modifier et le partager librement, en gardant la mention de copyright.
 
-Il ne contient aucun code repris d'autres projets. Le firmware compilé, lui, intègre [ESPHome](https://github.com/esphome/esphome) et [HAP-ESPHome](https://github.com/rednblkx/HAP-ESPHome), dont la partie C++ est sous GPLv3 : si vous distribuez un firmware déjà compilé (fichier `.bin`), c'est la GPLv3 qui s'applique à cet ensemble.
+`atv_companion.h` est écrit d'après le client Companion de [pyatv](https://github.com/postlund/pyatv) (Pierre Ståhl, licence MIT). Le firmware compilé, lui, intègre [ESPHome](https://github.com/esphome/esphome) et [HAP-ESPHome](https://github.com/rednblkx/HAP-ESPHome), dont la partie C++ est sous GPLv3 : si vous distribuez un firmware déjà compilé (fichier `.bin`), c'est la GPLv3 qui s'applique à cet ensemble.

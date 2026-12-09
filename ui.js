@@ -1,6 +1,8 @@
 // « CXA Remote » : page web de l'ESP32, façon télécommande, pour le Cambridge CXA61.
 // Embarquée dans le firmware via web_server.js_include : aucune dépendance internet.
 // Le code HomeKit vient du capteur texte « Code HomeKit » (lu à la compilation dans secrets.yaml).
+// Ligne « Apple TV » : synchro avec l'Apple TV (code affiché sur la télé), puis l'ampli suit
+// sa mise en veille et son réveil (atv_companion.h).
 // Style « Aurore » : fond noir, halo irisé bleu, violet, rose et orange (comme l'icône),
 // boutons façon Centre de contrôle d'iOS. Web app : icône et plein écran sur l'iPhone.
 (function () {
@@ -81,6 +83,11 @@
   .t.presse{transition-duration:.06s;transform:scale(.95);background:#f5f5f7;color:#000;box-shadow:0 0 28px rgba(155,107,255,.35)}
   .t.presse svg{color:#000}
   .t.echec{animation:echec .7s}
+  /* Redémarrer : premier appui = bouton rouge « Toucher encore », le second demande confirmation */
+  .t.armer,.det .t.large.armer{background:var(--rouge);color:#fff}.t.armer svg,.det .t.large.armer svg{color:#fff}
+  .t.armer.presse,.det .t.large.armer.presse{background:#f5f5f7;color:#000}
+  .t.armer.presse svg,.det .t.large.armer.presse svg{color:#000}
+  .t .tourne{width:20px;height:20px}
   @keyframes echec{0%,55%{background:var(--rouge);color:#fff}100%{}}
   .t.vol{min-height:118px}.t.vol svg{width:34px;height:34px}
   .t.large{grid-column:1/-1;min-height:62px;flex-direction:row;gap:10px}
@@ -93,6 +100,43 @@
   .t.p{min-height:56px;border-radius:16px;padding:8px 4px;gap:4px}
   .t.p b{font-size:15px;letter-spacing:.01em}
   .t.p svg{width:20px;height:20px}
+  /* Apple TV : ligne façon Réglages ; « Synchroniser », code de la télé, puis interrupteur iOS */
+  .atv{margin-top:12px;padding:12px 4px 2px;border-top:.5px solid var(--trait)}
+  .atv [hidden]{display:none!important}
+  .atv-l{display:flex;align-items:center;gap:12px}
+  .atv-ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--txt);background:var(--touche)}
+  .atv-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .atv-txt{flex:1;min-width:0}
+  .atv-txt b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .atv-txt small{display:block;font-size:13px;line-height:1.25;color:var(--doux);margin-top:2px}
+  .atv-txt small.alerte{color:var(--ambre)}
+  .pilule{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
+    padding:9px 15px;font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--txt);background:var(--touche);
+    cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none;
+    transition:transform .38s cubic-bezier(.2,.9,.25,1),background-color .38s ease,color .38s ease,box-shadow .38s ease}
+  .pilule.pleine{color:#fff;background:var(--bleu)}
+  /* Même appui que les touches : blanche et un peu plus petite tant qu'on appuie */
+  .pilule.presse{transition-duration:.06s;transform:scale(.95);background:#f5f5f7;color:#000;box-shadow:0 0 28px rgba(155,107,255,.35)}
+  .pilule[aria-busy="true"]{cursor:default}
+  /* Roue de chargement dans le bouton, le temps que l'ESP32 et l'Apple TV répondent */
+  .tourne{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;
+    animation:tourne .75s linear infinite}
+  @keyframes tourne{to{transform:rotate(360deg)}}
+  .atv-code{display:flex;gap:10px;margin:12px 0 2px 46px}
+  .atv-code input{flex:1;min-width:0;height:50px;border:0;border-radius:14px;outline:none;text-align:center;
+    color:var(--txt);background:rgba(255,255,255,.09);font:600 26px/1 ui-monospace,"SF Mono",Menlo,monospace;
+    letter-spacing:.55em;padding:0 0 0 .55em;-webkit-user-select:text;user-select:text;caret-color:var(--bleu)}
+  .atv-code input:focus{box-shadow:0 0 0 2px var(--bleu)}
+  .atv-code input::placeholder{color:var(--faible)}
+  .atv-code .pilule{height:50px;min-width:96px;border-radius:14px;padding:0 18px}
+  .atv-code input:disabled{opacity:.5}
+  .bascule{flex:none;position:relative;width:51px;height:31px;border:0;border-radius:999px;padding:0;cursor:pointer;
+    background:rgba(120,120,128,.32);transition:background-color .25s ease;touch-action:manipulation;outline:none}
+  .bascule::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s cubic-bezier(.2,.9,.25,1)}
+  .bascule[aria-checked="true"]{background:var(--vert)}
+  .bascule[aria-checked="true"]::after{transform:translateX(20px)}
+  .bascule:focus-visible{box-shadow:0 0 0 2px var(--bleu)}
   /* HomeKit */
   .hk{display:flex;align-items:center;gap:16px;padding:14px 16px}
   .hk-ic{flex:none;width:62px;height:62px;border-radius:15px;background:#fff;display:grid;place-items:center}
@@ -122,6 +166,18 @@
   .det .t.large{width:calc(100% - 24px);margin:8px 12px 6px;min-height:50px;border-radius:14px;color:var(--rouge)}
   .det .t.large svg{color:var(--rouge)}
   .det .t.large.presse,.det .t.large.presse svg{color:#000}
+  .det .t.large.oubli,.det .t.large.oubli svg{color:var(--doux)}
+  .det .t.large.oubli+.t.large{margin-top:0}
+  /* Encart « Apple TV » dans Journal et système : tout ce qui concerne la synchro */
+  .encart{margin:10px 12px 4px;border-radius:16px;background:rgba(255,255,255,.04);border:.5px solid var(--trait);overflow:hidden}
+  .encart [hidden]{display:none!important}
+  .encart-titre{display:flex;align-items:center;gap:8px;padding:11px 14px 10px;font-size:13px;font-weight:600;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--doux)}
+  .encart-titre svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .encart .info{padding:10px 14px;align-items:center}
+  .encart .info b{text-align:right}
+  .encart .info>span{flex:none}
+  .det .encart .t.large.oubli{width:calc(100% - 20px);margin:6px 10px 10px}
   .pied{text-align:center;font-size:12px;color:var(--faible);margin-top:22px}`;
 
   // Un seul jeu d'icônes : trait fin, extrémités arrondies, currentColor, grille 24 px.
@@ -133,6 +189,7 @@
     plus: '<svg viewBox="0 0 24 24">' + HP + '<path d="M16 12h6M19 9v6"/></svg>',
     muet: '<svg viewBox="0 0 24 24">' + HP + '<path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>',
     redem: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>',
+    tv: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>',
     chevron: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
   };
   // Icône façon HomeKit : maisons imbriquées, dégradé jaune → orange, sur tuile blanche.
@@ -150,6 +207,17 @@
     fetch("/button/" + encodeURIComponent(nom) + "/press", { method: "POST" })
       .then((r) => { if (!r.ok) throw 0; })
       .catch(() => { btn.classList.remove("echec"); void btn.offsetWidth; btn.classList.add("echec"); });
+  }
+
+  // Effet d'appui (blanche tant qu'on appuie) pour les boutons qui agissent au clic.
+  function appui(b) {
+    const lacher = () => b.classList.remove("presse");
+    b.addEventListener("pointerdown", (e) => {
+      if (e.button === 0 && b.getAttribute("aria-busy") !== "true") b.classList.add("presse");
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, lacher));
+    b.addEventListener("contextmenu", (e) => e.preventDefault());
+    return b;
   }
 
   // La commande part à l'appui ; la touche reste blanche tant qu'on appuie.
@@ -175,13 +243,156 @@
 
   function journal(ligne) {
     const propre = ligne.replace(/\x1b\[[0-9;]*m/g, "");
-    if (!/ir_cxa|Rebooting/i.test(propre) || /Notification \(/.test(propre)) return;
+    if (!/ir_cxa|\[[IWE]\]\[atv[:\]]|Rebooting/i.test(propre) || /Notification \(/.test(propre)) return;
     const j = document.getElementById("journal");
     j.querySelector(".vide")?.remove();
     const d = $("div", {}, "<i>" + heure() + "</i>  ");
     d.append(propre.replace(/^(\[[^\]]*\])+:?\s*/, ""));
     j.prepend(d);
     while (j.children.length > 30) j.lastChild.remove();
+  }
+
+  // --- Apple TV : appairage (« Synchroniser » + code de la télé), puis interrupteur ---
+  const ATV = "Suivre l'Apple TV";
+  let atvOn = null, atvEtat = "", apTxt = "", apAvant = "", reussi = 0;
+  // Ligne Apple TV affichée dans la carte Ampli (interrupteur « Afficher l'Apple TV ») ; null = pas encore reçu
+  let atvAffiche = null, atvDiag = "";
+  const AFF = "Afficher l'Apple TV";
+  // Ce que la page attend après un appui : "sync" (Synchroniser), "annule" (Annuler), "code" (code envoyé)
+  let attente = "", attenteFin = 0, attenteAvant = "";
+  // Recherche affichée 32 s au plus : au-delà (ESP32 muet ou redémarré), retour à « Synchroniser »
+  let rechDebut = 0, rechExpiree = false;
+  function attendre(quoi) {
+    attente = quoi; attenteAvant = apTxt; attenteFin = Date.now() + 25000;
+    rendreAtv(); setTimeout(rendreAtv, 25100);
+  }
+  // Texte du bouton, avec la roue de chargement si besoin ; rien n'est refait si rien ne change
+  // (sinon la roue repartirait à zéro à chaque mise à jour de la page).
+  function pilule(b, texte, pleine, charge) {
+    const html = (charge ? '<i class="tourne" aria-hidden="true"></i>' : "") + texte;
+    if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+    b.classList.toggle("pleine", !!pleine);
+    b.setAttribute("aria-busy", charge ? "true" : "false");
+    if (charge) b.classList.remove("presse");
+  }
+  function poster(url) {
+    return fetch(url, { method: "POST" }).then((r) => { if (!r.ok) throw 0; });
+  }
+  const bouton = (nom) => poster("/button/" + encodeURIComponent(nom) + "/press");
+  function rendreAtv() {
+    const $i = (id) => document.getElementById(id);
+    const [ap, raison] = apTxt.split("|");
+    const titre = $i("atv-titre"), sous = $i("atv-etat"), btn = $i("atv-btn"), sw = $i("atv-sw"), code = $i("atv-code");
+    if (!titre) return;
+    // Option « Afficher l'Apple TV » (encart de Journal et système)
+    titre.closest(".atv").hidden = atvAffiche === false;
+    const enc = $i("atv-encart");
+    if (enc) {
+      enc.querySelectorAll(".si-affiche").forEach((e) => { e.hidden = atvAffiche === false; });
+      $i("atv-aff").setAttribute("aria-checked", String(atvAffiche !== false));
+      $i("atv-liaison").textContent = atvEtat || "—";
+      $i("atv-diag").textContent = atvDiag.replace(/^dernier red.marrage\s*:\s*/i, "") || "—";
+    }
+    if (attente && Date.now() > attenteFin) attente = "";
+    const paire = ap === "oui";
+    const chercheBrut = ap === "recherche" || (attente === "sync" && (ap === "non" || ap === "echec" || ap === "refus"));
+    if (!chercheBrut) { rechDebut = 0; rechExpiree = false; }
+    else if (!rechExpiree) {
+      if (!rechDebut) { rechDebut = Date.now(); setTimeout(rendreAtv, 32100); }
+      else if (Date.now() - rechDebut > 32000) { rechExpiree = true; attente = ""; }
+    }
+    const cherche = chercheBrut && !rechExpiree;
+    const verifie = ap === "verif" || (attente === "code" && ap === "code");
+    titre.textContent = paire ? ATV : "Apple TV";
+    sw.hidden = !paire;
+    code.hidden = !(ap === "code" || ap === "verif");
+    btn.hidden = paire || ap === "verif" || ap === "";
+    sous.className = (ap === "echec" || ap === "refus") && !cherche ? "alerte" : "";
+    if (atvOn !== null) sw.setAttribute("aria-checked", String(atvOn));
+    let t = "…";
+    if (cherche) { t = "Recherche de l'Apple TV…"; pilule(btn, "Connexion…", true, true); }
+    else if (rechExpiree) { t = "L'Apple TV n'a pas répondu : réessaie"; sous.className = "alerte"; pilule(btn, "Synchroniser", true, false); }
+    else if (ap === "non") { t = "Pas encore synchronisée"; pilule(btn, "Synchroniser", true, false); }
+    else if (ap === "code") {
+      t = verifie ? "Vérification du code…" : "Tape le code affiché sur la télé";
+      pilule(btn, attente === "annule" ? "Annulation…" : "Annuler", false, attente === "annule");
+    }
+    else if (ap === "verif") t = "Vérification du code…";
+    else if (ap === "echec" && raison === "Annulé") { t = "Synchronisation annulée"; sous.className = ""; pilule(btn, "Synchroniser", true, false); }
+    else if (ap === "echec") { t = raison || "Échec de l'appairage"; pilule(btn, "Synchroniser", true, false); }
+    else if (ap === "refus") { t = "L'Apple TV ne reconnaît plus l'ESP32"; pilule(btn, "Synchroniser", true, false); }
+    else if (paire) {
+      t = Date.now() < reussi ? "Apple TV synchronisée ✓"
+        : atvOn === false ? "L'ampli ne suit pas l'Apple TV"
+        : atvEtat && !/^d.sactiv/i.test(atvEtat) ? atvEtat : "…";
+    }
+    sous.textContent = t;
+    const ok = $i("atv-ok"), pin = $i("atv-pin");
+    if (ok) pilule(ok, verifie ? "" : "Valider", true, verifie);
+    if (pin) pin.disabled = verifie;
+  }
+  function etatAppairage(v) {
+    apAvant = apTxt.split("|")[0];
+    apTxt = v;
+    const ap = v.split("|")[0];
+    // L'attente s'arrête dès que l'ESP32 annonce l'étape suivante
+    // (un ancien état encore en route juste après l'appui ne compte pas)
+    const ancien = v === attenteAvant && Date.now() < attenteFin - 22000;
+    if (!ancien && (ap !== apAvant || ap === "echec")) {
+      if (attente === "sync" && ap !== "non" && ap !== "refus") attente = "";
+      else if (attente === "annule" && ap !== "code") attente = "";
+      else if (attente === "code" && ap !== "code" && ap !== "verif") attente = "";
+    }
+    if (v === "oui" && apAvant === "verif") { reussi = Date.now() + 5000; setTimeout(rendreAtv, 5100); }
+    if (v === "code" && apAvant !== "code") { const p = document.getElementById("atv-pin"); if (p) p.value = ""; }
+    rendreAtv();
+  }
+  function envoyerCode() {
+    const p = document.getElementById("atv-pin");
+    const v = p.value.replace(/\D/g, "");
+    if (v.length !== 4) { p.focus(); return; }
+    if (attente === "code") return;
+    p.blur();
+    attendre("code");
+    poster("/text/" + encodeURIComponent("Code Apple TV") + "/set?value=" + v)
+      .catch(() => { attente = ""; rendreAtv(); document.getElementById("atv-etat").textContent = "Échec de l'envoi du code"; });
+  }
+  function ligneAtv() {
+    const l = $("div", { class: "atv" });
+    const haut = $("div", { class: "atv-l" }, '<div class="atv-ic">' + ICONES.tv + '</div><div class="atv-txt"><b id="atv-titre">' +
+      'Apple TV</b><small id="atv-etat">…</small></div>');
+    const btn = $("button", { type: "button", class: "pilule pleine", id: "atv-btn", hidden: "" }, "Synchroniser");
+    appui(btn);
+    btn.addEventListener("click", () => {
+      if (btn.getAttribute("aria-busy") === "true") return;  // déjà en cours
+      const ap = apTxt.split("|")[0];
+      const echoue = (quoi) => () => { attente = ""; rendreAtv(); document.getElementById("atv-etat").textContent = quoi; };
+      if (ap === "code") { attendre("annule"); bouton("Annuler l'appairage").catch(echoue("Échec de l'annulation")); }
+      else { rechDebut = 0; rechExpiree = false; attendre("sync"); bouton("Synchroniser l'Apple TV").catch(echoue("Échec de l'envoi")); }
+    });
+    const sw = $("button", { type: "button", class: "bascule", role: "switch", "aria-checked": "false", id: "atv-sw",
+      "aria-label": ATV, hidden: "" });
+    sw.addEventListener("click", () => {
+      const voulu = sw.getAttribute("aria-checked") !== "true";
+      atvOn = voulu;
+      rendreAtv();
+      poster("/switch/" + encodeURIComponent(ATV) + "/" + (voulu ? "turn_on" : "turn_off"))
+        .catch(() => { atvOn = !voulu; rendreAtv(); });
+    });
+    haut.append(btn, sw);
+    const code = $("div", { class: "atv-code", id: "atv-code", hidden: "" });
+    const pin = $("input", { id: "atv-pin", type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "4",
+      autocomplete: "one-time-code", placeholder: "····", "aria-label": "Code affiché sur la télé" });
+    pin.addEventListener("input", () => {
+      pin.value = pin.value.replace(/\D/g, "").slice(0, 4);
+      if (pin.value.length === 4) envoyerCode();
+    });
+    pin.addEventListener("keydown", (e) => { if (e.key === "Enter") envoyerCode(); });
+    const ok = appui($("button", { type: "button", class: "pilule pleine", id: "atv-ok" }, "Valider"));
+    ok.addEventListener("click", () => { if (ok.getAttribute("aria-busy") !== "true") envoyerCode(); });
+    code.append(pin, ok);
+    l.append(haut, code);
+    return l;
   }
 
   // État réel de l'ampli (prise Trigger Out) : touche mise en avant, et liseré irisé
@@ -220,6 +431,11 @@
         const d = JSON.parse(e.data);
         const cle = [d.name_id, d.name, d.id].filter(Boolean).join("|");
         if (/Code HomeKit/.test(cle)) afficherCode(d.state ?? d.value ?? "");
+        else if (/afficher[ _]l.apple/i.test(cle)) { atvAffiche = d.value === true || /^on$/i.test(String(d.state)); rendreAtv(); }
+        else if (/apple[ _]tv[ _]diagnostic/i.test(cle)) { atvDiag = String(d.state ?? d.value ?? ""); rendreAtv(); }
+        else if (/suivre/i.test(cle)) { atvOn = d.value === true || /^on$/i.test(String(d.state)); rendreAtv(); }
+        else if (/apple[ _]tv[ _]appairage/i.test(cle)) etatAppairage(String(d.state ?? d.value ?? ""));
+        else if (/apple[ _]tv[ _].tat/i.test(cle)) { atvEtat = String(d.state ?? d.value ?? ""); rendreAtv(); }
         else if (/ampli[ _].tat[ _]r.el/i.test(cle)) {
           const v = String(d.state ?? d.value ?? "");
           etatAmpli(/^allum/i.test(v) ? true : /^.teint/i.test(v) ? false : null);
@@ -265,7 +481,7 @@
     const r2 = $("div", { class: "rang" });
     r2.append(touche("Volume Moins", "Volume moins", "moins", "vol ico"), touche("Volume Plus", "Volume plus", "plus", "vol ico"),
       touche("Muet", "Muet", "muet", "large ico"));
-    ampli.append(r1, r2);
+    ampli.append(r1, r2, ligneAtv());
     main.append(ampli);
 
     main.append($("div", { class: "lbl" }, "<span>Entrées</span>"));
@@ -292,7 +508,52 @@
       zone.append(ligne);
     });
     zone.append($("div", { id: "journal" }, '<div class="vide">Aucun envoi pour l\'instant.</div>'));
-    zone.append(touche("Redémarrer l'ESP32", "Redémarrer l'ESP32", "redem", "large"));
+    // Oublier l'Apple TV : confirmation d'abord (il faudra la synchroniser à nouveau)
+    const oubli = appui($("button", { type: "button", class: "t large oubli si-affiche", "aria-label": "Oublier l'Apple TV" },
+      ICONES.tv + "<b>Oublier l'Apple TV</b>"));
+    oubli.addEventListener("click", () => {
+      if (confirm("Oublier l'Apple TV ? Il faudra la synchroniser à nouveau.")) bouton("Oublier l'Apple TV").catch(() => {});
+    });
+    // Redémarrer : double confirmation (deuxième appui dans les 4 s, puis question)
+    const R = "Redémarrer l'ESP32";
+    const redem = appui($("button", { type: "button", class: "t large redem", "aria-label": R }, ICONES.redem + "<b>" + R + "</b>"));
+    let arme = 0;
+    const libelle = (html) => { redem.innerHTML = html; };
+    const desarmer = () => { clearTimeout(arme); arme = 0; redem.classList.remove("armer"); libelle(ICONES.redem + "<b>" + R + "</b>"); };
+    redem.addEventListener("click", () => {
+      if (redem.getAttribute("aria-busy") === "true") return;
+      if (!arme) {
+        redem.classList.add("armer");
+        libelle(ICONES.redem + "<b>Toucher encore pour redémarrer</b>");
+        arme = setTimeout(desarmer, 4000);
+        return;
+      }
+      desarmer();
+      if (!confirm("Redémarrer l'ESP32 maintenant ? L'ampli ne répondra plus pendant une trentaine de secondes.")) return;
+      redem.setAttribute("aria-busy", "true");
+      libelle('<i class="tourne" aria-hidden="true"></i><b>Redémarrage…</b>');
+      bouton(R).catch(() => {});
+      setTimeout(() => { redem.removeAttribute("aria-busy"); desarmer(); }, 20000);
+    });
+    // Encart Apple TV : afficher ou masquer la ligne de la carte Ampli, état de la liaison, oubli
+    const enc = $("div", { class: "encart", id: "atv-encart" },
+      '<div class="encart-titre">' + ICONES.tv + "<span>Apple TV</span></div>");
+    const lAff = $("div", { class: "info" }, "<span>Afficher dans la carte Ampli</span>");
+    const aff = $("button", { type: "button", class: "bascule", role: "switch", "aria-checked": "true", id: "atv-aff",
+      "aria-label": "Afficher l'Apple TV dans la carte Ampli" });
+    aff.addEventListener("click", () => {
+      const voulu = aff.getAttribute("aria-checked") !== "true";
+      atvAffiche = voulu;
+      rendreAtv();
+      poster("/switch/" + encodeURIComponent(AFF) + "/" + (voulu ? "turn_on" : "turn_off"))
+        .catch(() => { atvAffiche = !voulu; rendreAtv(); });
+    });
+    lAff.append(aff);
+    enc.append(lAff,
+      $("div", { class: "info si-affiche" }, '<span>Liaison</span><b id="atv-liaison">—</b>'),
+      $("div", { class: "info si-affiche" }, '<span>Dernier redémarrage</span><b id="atv-diag">—</b>'),
+      oubli);
+    zone.append(enc, redem);
     det.append(zone);
     main.append(det);
     main.append($("p", { class: "pied" }, "ESP32 · ampli-cxa61.local"));

@@ -14,6 +14,8 @@
 #  Signal : RC5 à 36 kHz, logique normale, sortie bridée (voir ir_cxa.h).
 #  Codes Cambridge : système 25 = marche/veille, système 16 = volume, muet, entrées.
 #  HomeKit : un seul appareil de type Téléviseur (voir tv_homekit.h).
+#  Apple TV : l'ampli s'allume et se met en veille avec l'Apple TV (atv_companion.h),
+#  après une synchro faite une fois depuis la page web.
 # =====================================================================
 
 substitutions:
@@ -36,6 +38,7 @@ esphome:
   includes:
     - ir_cxa.h
     - tv_homekit.h
+    - atv_companion.h      # Apple TV -> Ampli (synchro depuis la page web)
   on_boot:
     priority: 600
     then:
@@ -62,6 +65,12 @@ external_components:
 
 logger:
   level: DEBUG
+  # Chaque ligne du journal part aussi vers chaque page web ouverte : les capteurs qui publient
+  # souvent restent donc en INFO (moins de trafic, moins de mémoire prise par le réseau).
+  logs:
+    sensor: INFO
+    text_sensor: INFO
+    binary_sensor: INFO
 
 wifi:
   ssid: !secret wifi_ssid
@@ -126,7 +135,7 @@ script:
       - lambda: |-
           if (id(ampli_allume).has_state()) cxa_tv::etat_marche(id(ampli_allume).state);
 
-# Ordres reçus de HomeKit : envoyés en IR depuis la boucle ESPHome.
+# Ordres reçus de HomeKit et de l'Apple TV : envoyés en IR depuis la boucle ESPHome.
 # Après une mise en marche, cxa_tv attend 3 s que l'ampli démarre.
 interval:
   - interval: 50ms
@@ -135,6 +144,28 @@ interval:
           cxa_tv::traiter([](int systeme, int commande, int trames, const std::string &nom) {
             id(envoyer_ir)->execute(systeme, commande, trames, nom);
           });
+          // Apple TV -> Ampli : marche quand l'Apple TV se réveille, veille quand elle s'endort
+          // (rien n'est envoyé si Trigger Out montre que l'ampli y est déjà)
+          atv::traiter([](bool on) {
+            if (id(trigger_vu) && id(ampli_allume).has_state() && id(ampli_allume).state == on) {
+              ESP_LOGI("atv", "Ampli déjà %s : rien à envoyer", on ? "allumé" : "en veille");
+              return;
+            }
+            id(envoyer_ir)->execute(25, on ? 14 : 15, ${trames_marche},
+                                    std::string(on ? "Marche (Apple TV)" : "Veille (Apple TV)"));
+            cxa_tv::etat_marche(on);
+          });
+  # Apple TV -> Ampli : lance ou arrête la liaison selon l'interrupteur « Suivre l'Apple TV » ;
+  # après une synchro réussie depuis la page, l'interrupteur s'allume tout seul.
+  - interval: 1s
+    then:
+      - lambda: |-
+          atv::entretenir(id(atv_suivre).state, wifi::global_wifi_component->is_connected());
+          if (atv::vient_d_etre_appairee.exchange(false)) id(atv_suivre).turn_on();
+  # Relevé de plantage (s'il y en a un) recopié dans le journal de la page : 15 fois au plus
+  - interval: 20s
+    then:
+      - lambda: atv::journal_plantage();
 
 # Boutons de la page web (ils tiennent aussi HomeKit à jour)
 button:
@@ -211,6 +242,21 @@ button:
       - script.execute: { id: envoyer_ir, systeme: 16, commande: 108, trames: "${trames_entree}", nom: "Entrée MP3" }
       - lambda: cxa_tv::etat_entree(10);
 
+  # Apple TV : synchro depuis la page (l'Apple TV affiche un code à taper sur la page)
+  - platform: template
+    name: "Synchroniser l'Apple TV"
+    on_press:
+      - lambda: atv::demarrer_appairage();
+  - platform: template
+    name: "Annuler l'appairage"
+    on_press:
+      - lambda: atv::annuler();
+  - platform: template
+    name: "Oublier l'Apple TV"
+    on_press:
+      - switch.turn_off: atv_suivre
+      - lambda: atv::oublier();
+
   # Oublie tous les appairages HomeKit (masqué de la page web)
   - platform: homekit_base
     factory_reset:
@@ -248,6 +294,35 @@ sensor:
   - platform: internal_temperature
     name: "Température ESP32"
     update_interval: 60s
+
+# Apple TV -> Ampli : l'ampli s'allume et se met en veille avec l'Apple TV.
+# Coupé, l'ESP32 ne se connecte pas du tout à l'Apple TV (mémoire rendue).
+switch:
+  - platform: template
+    id: atv_suivre
+    name: "Suivre l'Apple TV"
+    icon: mdi:television-classic
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  # Ligne « Apple TV » de la carte Ampli : affichée ou masquée (encart Apple TV de Journal et système).
+  # Ne change que la page : « Suivre l'Apple TV » continue de fonctionner tel quel.
+  - platform: template
+    id: atv_afficher
+    name: "Afficher l'Apple TV"
+    icon: mdi:eye
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+# Code à 4 chiffres affiché par l'Apple TV pendant la synchro (tapé sur la page)
+text:
+  - platform: template
+    name: "Code Apple TV"
+    mode: text
+    min_length: 0
+    max_length: 8
+    set_action:
+      - lambda: atv::saisir_code(x);
 
 globals:
   - id: trigger_vu         # vrai dès que Trigger Out a été vu à 12 V une fois (montage présent)
@@ -290,8 +365,45 @@ text_sensor:
     name: "Ampli état réel"
     update_interval: 2s
     lambda: |-
-      if (!id(trigger_vu) || !id(ampli_allume).has_state()) return {std::string("inconnu")};
-      return {std::string(id(ampli_allume).state ? "allumé" : "éteint")};
+      // Publié seulement quand il change (chaque publication part vers chaque page ouverte)
+      static std::string avant;
+      std::string t = (!id(trigger_vu) || !id(ampli_allume).has_state()) ? "inconnu"
+                      : id(ampli_allume).state ? "allumé" : "éteint";
+      if (t == avant) return {};
+      avant = t;
+      return {t};
+
+  # Apple TV : étape de la synchro pour la page (non, recherche, code, verif, oui, echec|raison)
+  - platform: template
+    name: "Apple TV appairage"
+    update_interval: 1s
+    lambda: |-
+      static std::string avant;  // publié seulement quand il change
+      std::string t = atv::appairage_texte();
+      if (t == avant) return {};
+      avant = t;
+      return {t};
+
+  # Apple TV -> Ampli : où en est la liaison avec l'Apple TV (page web)
+  - platform: template
+    name: "Apple TV état"
+    update_interval: 2s
+    lambda: |-
+      static std::string avant;  // publié seulement quand il change
+      std::string t = atv::etat_texte();
+      if (t == avant) return {};
+      avant = t;
+      return {t};
+
+  # Diagnostic : raison du dernier redémarrage et étape de la tâche Apple TV à ce moment-là
+  - platform: template
+    name: "Apple TV diagnostic"
+    update_interval: 30s
+    lambda: |-
+      static std::string avant;  // publié seulement quand il change
+      if (atv::diag_texte == avant) return {};
+      avant = atv::diag_texte;
+      return {avant};
 
 # ---------------------------------------------------------------------
 #  HomeKit (HAP-ESPHome) : l'ESP32 est un seul accessoire « Ampli »
