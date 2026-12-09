@@ -2,8 +2,14 @@
 #  CXA Remote : Cambridge Audio CXA61 → HomeKit, via la prise « IR In »
 #  ESP32 + ESPHome + HAP-ESPHome, sans Home Assistant
 #
-#  Câblage : GPIO4 (D4) ──────── pointe du jack 3,5 mm, dans IR In
-#            GND        ──────── manchon du jack
+#  Câblage (voir docs/schema-montage.svg) :
+#    Jack 1, dans « IR In » (commandes) :
+#      GPIO4 (D4) ──────── pointe du jack 3,5 mm
+#      GND        ──────── manchon du jack
+#    Jack 2, dans « Trigger Out » (état réel, allumé ou en veille) :
+#      pointe ── 4 × 1 kΩ en série ──┬── GPIO33 (D33)
+#                                    └── 1 kΩ ── GND
+#      manchon ─────────────────────────── GND
 #
 #  Signal : RC5 à 36 kHz, logique normale, sortie bridée (voir ir_cxa.h).
 #  Codes Cambridge : système 25 = marche/veille, système 16 = volume, muet, entrées.
@@ -15,6 +21,10 @@ substitutions:
   trames_muet: "3"         # trames par appui Muet
   trames_volume: "1"       # trames par appui Volume (1 = un cran)
   trames_entree: "3"       # trames par appui Entrée
+  # Deuxième jack dans « Trigger Out » (état réel de l'ampli) : "true" s'il est branché,
+  # "false" sinon (D33 en l'air donnerait des mesures au hasard).
+  trigger_out: "true"
+  pont_trigger: "5.0"      # rapport du pont de résistances sur D33 (4 kΩ + 1 kΩ)
   # Code d'appairage HomeKit, lu dans secrets.yaml : il sert à HomeKit et
   # s'affiche sur la page web (jamais écrit en dur dans ce fichier).
   homekit_code: !secret homekit_code
@@ -101,6 +111,20 @@ script:
     then:
       - script.execute: flash_led
       - lambda: ir_cxa::appui(systeme, commande, trames, nom.c_str());
+      - if:
+          condition:
+            lambda: return systeme == 25;   # marche / veille
+          then:
+            - script.execute: ampli_resync
+
+  # 8 s après un ordre marche/veille, HomeKit reprend l'état réel lu sur Trigger Out
+  # (si l'ampli n'a pas réagi, la tuile ne reste pas sur un état faux).
+  - id: ampli_resync
+    mode: restart
+    then:
+      - delay: 8s
+      - lambda: |-
+          if (id(ampli_allume).has_state()) cxa_tv::etat_marche(id(ampli_allume).state);
 
 # Ordres reçus de HomeKit : envoyés en IR depuis la boucle ESPHome.
 # Après une mise en marche, cxa_tv attend 3 s que l'ampli démarre.
@@ -196,13 +220,78 @@ button:
   - platform: restart
     name: "Redémarrer l'ESP32"
 
-# Code HomeKit affiché sur la page web (même valeur que setup_code)
+# ---------------------------------------------------------------------
+#  État réel de l'ampli, lu sur sa prise « Trigger Out »
+#  Cambridge y donne 12 V tant que l'ampli est allumé, 0 V en veille.
+#  Sans ce montage (trigger_out: "false"), tout marche quand même : l'état suit
+#  alors les ordres envoyés.
+# ---------------------------------------------------------------------
+sensor:
+  # Tension de Trigger Out, mesurée sur D33 (GPIO33) à travers un pont de 5 résistances
+  # de 1 kΩ : 4 en série côté Trigger, 1 vers GND. D33 ne voit donc qu'un cinquième de
+  # la tension (12 V -> 2,4 V), sans risque jusqu'à 15 V.
+  - platform: adc
+    id: tension_trigger
+    name: "Tension Trigger Out"
+    pin: GPIO33
+    attenuation: 12db
+    update_interval: 1s
+    unit_of_measurement: "V"
+    accuracy_decimals: 1
+    filters:
+      - multiply: ${pont_trigger}
+      - or:
+          - delta: 0.5
+          - heartbeat: 60s
+
+  # Température de la puce (approximative sur l'ESP32, utile pour voir si ça chauffe)
+  - platform: internal_temperature
+    name: "Température ESP32"
+    update_interval: 60s
+
+globals:
+  - id: trigger_vu         # vrai dès que Trigger Out a été vu à 12 V une fois (montage présent)
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+
+binary_sensor:
+  # Allumé quand Trigger Out donne une tension, en veille quand elle est à 0 V.
+  - platform: template
+    id: ampli_allume
+    name: "Ampli allumé"
+    device_class: power
+    lambda: |-
+      if (!${trigger_out}) return {};
+      const float v = id(tension_trigger).state;
+      if (std::isnan(v)) return {};
+      if (v > 3.0) id(trigger_vu) = true;
+      // Tant que Trigger Out n'a jamais été vu à 12 V (montage absent), la tuile
+      // HomeKit suit les ordres envoyés, comme sans ce montage.
+      if (!id(trigger_vu)) return {};
+      return v > 3.0;
+    filters:
+      - delayed_on: 300ms
+      - delayed_off: 300ms
+    on_state:
+      - lambda: cxa_tv::etat_marche(x);
+
 text_sensor:
+  # Code HomeKit affiché sur la page web (même valeur que setup_code)
   - platform: template
     name: "Code HomeKit"
     icon: mdi:home-automation
     update_interval: 1h
     lambda: return {"${homekit_code}"};
+
+  # État réel pour la page web : « inconnu » tant que Trigger Out n'a jamais été vu
+  # allumé (le capteur binaire, lui, s'affiche « OFF » même sans état).
+  - platform: template
+    name: "Ampli état réel"
+    update_interval: 2s
+    lambda: |-
+      if (!id(trigger_vu) || !id(ampli_allume).has_state()) return {std::string("inconnu")};
+      return {std::string(id(ampli_allume).state ? "allumé" : "éteint")};
 
 # ---------------------------------------------------------------------
 #  HomeKit (HAP-ESPHome) : l'ESP32 est un seul accessoire « Ampli »
@@ -214,7 +303,7 @@ homekit_base:
     name: "Ampli CXA61"
     manufacturer: "Cambridge Audio"
     model: "CXA61 via ESP32"
-    fw_rev: "2.1.0"          # à augmenter quand la structure HomeKit change
+    fw_rev: "2.2.0"          # à augmenter quand la structure HomeKit change
 
 # Aucun accessoire HAP-ESPHome classique : tout passe par tv_homekit.h.
 # (Le bloc reste nécessaire, homekit_base s'appuie sur ses fichiers.)

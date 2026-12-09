@@ -1,102 +1,151 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
-  <defs>
-    <linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1f2a44"/>
-      <stop offset="1" stop-color="#141b2e"/>
-    </linearGradient>
-    <linearGradient id="amp" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a3d42"/>
-      <stop offset="1" stop-color="#26282c"/>
-    </linearGradient>
-    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e9ecef"/>
-      <stop offset="0.5" stop-color="#b8bec6"/>
-      <stop offset="1" stop-color="#8d949d"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="1000" height="600" fill="#ffffff"/>
-
-  <!-- Titre -->
-  <text x="40" y="48" font-size="24" font-weight="700" fill="#1d1d1f">CXA Remote · montage ESP32 → IR In du Cambridge CXA61</text>
-  <text x="40" y="74" font-size="14" fill="#6e6e73">Deux fils, aucun composant : D4 sur la pointe du jack, GND sur le manchon.</text>
-
-  <!-- ESP32 DevKit -->
-  <g transform="translate(60,110)">
-    <rect x="0" y="0" width="200" height="380" rx="14" fill="url(#pcb)"/>
-    <!-- module métallique -->
-    <rect x="30" y="18" width="110" height="90" rx="6" fill="url(#metal)" stroke="#7d848d"/>
-    <text x="85" y="62" font-size="13" font-weight="700" fill="#3a3f47" text-anchor="middle">ESP32</text>
-    <text x="85" y="80" font-size="10" fill="#555b63" text-anchor="middle">WROOM-32</text>
-    <!-- USB -->
-    <rect x="70" y="362" width="60" height="30" rx="4" fill="url(#metal)" stroke="#7d848d"/>
-    <text x="100" y="420" font-size="12" fill="#6e6e73" text-anchor="middle">USB : alimentation 5 V</text>
-    <text x="100" y="438" font-size="12" fill="#6e6e73" text-anchor="middle">(chargeur de téléphone)</text>
-    <text x="100" y="140" font-size="12" fill="#aab4c8" text-anchor="middle">ESP32 DevKit</text>
-    <!-- broches côté droit (DevKit V1, 30 broches) -->
-    <g font-size="11" fill="#c9d1e3">
-      <g id="pins">
-        <circle cx="185" cy="160" r="5" fill="#d9b44a"/><text x="170" y="164" text-anchor="end">D5</text>
-        <circle cx="185" cy="185" r="5" fill="#d9b44a"/><text x="170" y="189" text-anchor="end">TX2</text>
-        <circle cx="185" cy="210" r="5" fill="#d9b44a"/><text x="170" y="214" text-anchor="end">RX2</text>
-        <circle cx="185" cy="235" r="7" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><text x="170" y="239" text-anchor="end" font-weight="700" fill="#ffffff" font-size="13">D4</text>
-        <circle cx="185" cy="260" r="5" fill="#d9b44a"/><text x="170" y="264" text-anchor="end">D2</text>
-        <circle cx="185" cy="285" r="5" fill="#d9b44a"/><text x="170" y="289" text-anchor="end">D15</text>
-        <circle cx="185" cy="310" r="7" fill="#9aa3b2" stroke="#fff" stroke-width="2"/><text x="170" y="314" text-anchor="end" font-weight="700" fill="#ffffff" font-size="13">GND</text>
-        <circle cx="185" cy="335" r="5" fill="#d9b44a"/><text x="170" y="339" text-anchor="end">3V3</text>
-      </g>
-    </g>
-  </g>
-
-  <!-- Fils -->
-  <path d="M 245 345 C 360 345, 380 262, 560 262" fill="none" stroke="#ff7a1a" stroke-width="5" stroke-linecap="round"/>
-  <path d="M 245 420 C 380 420, 400 300, 560 300" fill="none" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round"/>
-  <text x="462" y="250" font-size="13" font-weight="600" fill="#ff7a1a">D4 → pointe</text>
-  <text x="472" y="342" font-size="13" font-weight="600" fill="#1d1d1f">GND → manchon</text>
-
-  <!-- Fiche jack 3,5 mm mono -->
-  <g transform="translate(560,240)">
-    <!-- corps -->
-    <rect x="0" y="0" width="110" height="84" rx="10" fill="#2b2d31"/>
-    <text x="55" y="48" font-size="11" fill="#c7c9cc" text-anchor="middle">jack 3,5 mm</text>
-    <text x="55" y="63" font-size="11" fill="#c7c9cc" text-anchor="middle">mono (TS)</text>
-    <!-- tige -->
-    <rect x="110" y="30" width="58" height="24" fill="url(#metal)" stroke="#7d848d"/>
-    <rect x="168" y="30" width="8" height="24" fill="#1d1d1f"/>
-    <path d="M 176 30 L 196 30 Q 210 42 196 54 L 176 54 Z" fill="url(#metal)" stroke="#7d848d"/>
-    <text x="139" y="22" font-size="12" font-weight="600" fill="#1d1d1f" text-anchor="middle">manchon</text>
-    <text x="192" y="22" font-size="12" font-weight="600" fill="#ff7a1a" text-anchor="middle">pointe</text>
-    <text x="139" y="76" font-size="11" fill="#6e6e73" text-anchor="middle">GND</text>
-    <text x="192" y="76" font-size="11" fill="#6e6e73" text-anchor="middle">signal</text>
-  </g>
-
-  <!-- Arrière de l'ampli -->
-  <g transform="translate(790,150)">
-    <rect x="0" y="0" width="180" height="270" rx="12" fill="url(#amp)"/>
-    <text x="90" y="32" font-size="14" font-weight="700" fill="#f2f2f2" text-anchor="middle">Cambridge CXA61</text>
-    <text x="90" y="50" font-size="11" fill="#b5b8bd" text-anchor="middle">face arrière</text>
-    <!-- prise IR In -->
-    <circle cx="40" cy="132" r="16" fill="#111214" stroke="#d0d3d8" stroke-width="3"/>
-    <circle cx="40" cy="132" r="5" fill="#000"/>
-    <text x="68" y="128" font-size="14" font-weight="700" fill="#ffffff">IR In</text>
-    <text x="68" y="146" font-size="11" fill="#b5b8bd">jack 3,5 mm</text>
-    <!-- autres prises, grisées -->
-    <g opacity="0.45">
-      <circle cx="40" cy="200" r="12" fill="#c8a13a" stroke="#d0d3d8" stroke-width="2"/>
-      <circle cx="40" cy="200" r="4" fill="#111214"/>
-      <text x="68" y="198" font-size="11" fill="#e3e3e3">Control Bus In</text>
-      <text x="68" y="212" font-size="10" fill="#b5b8bd">non utilisé</text>
-    </g>
-  </g>
-  <!-- flèche fiche → prise -->
-  <path d="M 760 282 L 812 282" stroke="#9aa3b2" stroke-width="2" stroke-dasharray="5 4"/>
-  <polygon points="812,276 824,282 812,288" fill="#9aa3b2"/>
-
-  <!-- Encadré signal -->
-  <g transform="translate(330,470)">
-    <rect x="0" y="0" width="640" height="96" rx="10" fill="#f5f5f7"/>
-    <text x="20" y="30" font-size="14" font-weight="700" fill="#1d1d1f">Signal envoyé par D4</text>
-    <text x="20" y="55" font-size="13" fill="#3a3a3c">RC5 modulé à 36 kHz, logique normale (pointe à 3,3 V pendant les impulsions, 0 V au repos).</text>
-    <text x="20" y="78" font-size="12.5" fill="#6e6e73">Courant mesuré : environ 11 mA en crête, bien en dessous de la limite de 40 mA d'une broche ESP32.</text>
-  </g>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjM2RjNDY0ZS0zYzliLTQ1ZWItOGFmYy1kYTJjNzMwNmZjY2YAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIHC2LHua7p6pDdvbs66Z3kAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkMDQxNDcyNi0xZmMwLTRhMjktYmUwNy02MzE4NWM4ZTZiZjhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo1yfbI92rjDKQWa5i6fNYngAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMS8IOhhQGV1VJPGeayES3r7MMdPvnxlh7rM9NY18x3GkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMKL807hLAUM97Hwo4gVXA8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGWNMPqVTCqE+EGAplySttallvmkdxEIm9F15XJKYW2FZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRlAZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmMzZGM0NjRlLTNjOWItNDVlYi04YWZjLWRhMmM3MzA2ZmNjZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmEzMGVjMWFiLTQ0NDItNGQyNS1hMjYxLWRmOGJiNjhkMWU5ZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAxLwg6GFAZXVUk8Z5rIRLevswx0++fGWHusz01jXzHcaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggiRouXrZbH9sVmBZM8Xd4wBRTjbJ51ANY20/kkiblozuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggLUcef8i+FAuS1X2j3AuQgNtgdDPaAoaR/FovsT/6Xx10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFGEszIhWRE7XMxoOzdBXHr/IQVqsPxEVOYH2W7dno/wK+f8AVERfoxvyw/Yoea7bhxanInsZDsGAm0A09DImzc=</c2pa:manifest></metadata></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1000" width="1300" height="1000" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs>
+<linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a44"/><stop offset="1" stop-color="#141b2e"/></linearGradient>
+<linearGradient id="amp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#26282c"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecef"/><stop offset=".5" stop-color="#b8bec6"/><stop offset="1" stop-color="#8d949d"/></linearGradient>
+<linearGradient id="metalv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9ecef"/><stop offset=".5" stop-color="#b8bec6"/><stop offset="1" stop-color="#8d949d"/></linearGradient>
+</defs>
+<rect width="1300" height="1000" fill="#ffffff"/>
+<text x="40" y="56" font-size="28" font-weight="700" fill="#1d1d1f">CXA Remote · montage ESP32 → Cambridge CXA61</text>
+<text x="40" y="88" font-size="16" fill="#6e6e73">Jack 1 dans « IR In » : les commandes. Jack 2 dans « Trigger Out » : l'état réel de l'ampli (allumé ou en veille).</text>
+<rect x="262" y="352" width="530" height="216" rx="16" fill="url(#pcb)"/>
+<rect x="618" y="420" width="150" height="80" rx="6" fill="url(#metal)" stroke="#7d848d"/>
+<text x="693" y="458" font-size="15" font-weight="700" fill="#3a3f47" text-anchor="middle">ESP32</text>
+<text x="693" y="477" font-size="11" fill="#555b63" text-anchor="middle">WROOM-32</text>
+<text x="440" y="466" font-size="14" fill="#aab4c8" text-anchor="middle">ESP32 DevKit (30 broches)</text>
+<rect x="236" y="430" width="34" height="60" rx="5" fill="url(#metalv)" stroke="#7d848d"/>
+<text x="222" y="452" font-size="14" fill="#6e6e73" text-anchor="end">USB 5 V</text>
+<text x="222" y="472" font-size="13" fill="#86868b" text-anchor="end">chargeur de</text>
+<text x="222" y="490" font-size="13" fill="#86868b" text-anchor="end">téléphone</text>
+<circle cx="300" cy="382" r="5" fill="#d9b44a"/>
+<text x="300" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">VIN</text>
+<circle cx="332" cy="382" r="8" fill="#9aa3b2" stroke="#fff" stroke-width="2.5"/>
+<text x="332" y="408" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">GND</text>
+<circle cx="364" cy="382" r="5" fill="#d9b44a"/>
+<text x="364" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D13</text>
+<circle cx="396" cy="382" r="5" fill="#d9b44a"/>
+<text x="396" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D12</text>
+<circle cx="428" cy="382" r="5" fill="#d9b44a"/>
+<text x="428" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D14</text>
+<circle cx="460" cy="382" r="5" fill="#d9b44a"/>
+<text x="460" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D27</text>
+<circle cx="492" cy="382" r="5" fill="#d9b44a"/>
+<text x="492" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D26</text>
+<circle cx="524" cy="382" r="5" fill="#d9b44a"/>
+<text x="524" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D25</text>
+<circle cx="556" cy="382" r="8" fill="#8e5cf7" stroke="#fff" stroke-width="2.5"/>
+<text x="556" y="408" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">D33</text>
+<circle cx="588" cy="382" r="5" fill="#d9b44a"/>
+<text x="588" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D32</text>
+<circle cx="620" cy="382" r="5" fill="#d9b44a"/>
+<text x="620" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D35</text>
+<circle cx="652" cy="382" r="5" fill="#d9b44a"/>
+<text x="652" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">D34</text>
+<circle cx="684" cy="382" r="5" fill="#d9b44a"/>
+<text x="684" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">VN</text>
+<circle cx="716" cy="382" r="5" fill="#d9b44a"/>
+<text x="716" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">VP</text>
+<circle cx="748" cy="382" r="5" fill="#d9b44a"/>
+<text x="748" y="408" font-size="11" fill="#9fa9bd" text-anchor="middle">EN</text>
+<circle cx="300" cy="538" r="5" fill="#d9b44a"/>
+<text x="300" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">3V3</text>
+<circle cx="332" cy="538" r="8" fill="#9aa3b2" stroke="#fff" stroke-width="2.5"/>
+<text x="332" y="522" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">GND</text>
+<circle cx="364" cy="538" r="5" fill="#d9b44a"/>
+<text x="364" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D15</text>
+<circle cx="396" cy="538" r="5" fill="#d9b44a"/>
+<text x="396" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D2</text>
+<circle cx="428" cy="538" r="8" fill="#ff7a1a" stroke="#fff" stroke-width="2.5"/>
+<text x="428" y="522" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">D4</text>
+<circle cx="460" cy="538" r="5" fill="#d9b44a"/>
+<text x="460" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">RX2</text>
+<circle cx="492" cy="538" r="5" fill="#d9b44a"/>
+<text x="492" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">TX2</text>
+<circle cx="524" cy="538" r="5" fill="#d9b44a"/>
+<text x="524" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D5</text>
+<circle cx="556" cy="538" r="5" fill="#d9b44a"/>
+<text x="556" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D18</text>
+<circle cx="588" cy="538" r="5" fill="#d9b44a"/>
+<text x="588" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D19</text>
+<circle cx="620" cy="538" r="5" fill="#d9b44a"/>
+<text x="620" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D21</text>
+<circle cx="652" cy="538" r="5" fill="#d9b44a"/>
+<text x="652" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">RX0</text>
+<circle cx="684" cy="538" r="5" fill="#d9b44a"/>
+<text x="684" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">TX0</text>
+<circle cx="716" cy="538" r="5" fill="#d9b44a"/>
+<text x="716" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D22</text>
+<circle cx="748" cy="538" r="5" fill="#d9b44a"/>
+<text x="748" y="522" font-size="11" fill="#9fa9bd" text-anchor="middle">D23</text>
+<rect x="1060" y="120" width="202" height="680" rx="18" fill="url(#amp)"/>
+<text x="1161.0" y="164" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">Cambridge CXA61</text>
+<text x="1161.0" y="190" font-size="15" fill="#b8bcc4" text-anchor="middle">face arrière</text>
+<circle cx="1102" cy="230" r="20" fill="#111" stroke="#e9ecef" stroke-width="4"/>
+<circle cx="1102" cy="230" r="7" fill="#000"/>
+<text x="1134" y="224" font-size="18" font-weight="700" fill="#fff">Trigger Out</text>
+<text x="1134" y="246" font-size="13" fill="#b8bcc4">12 V quand</text>
+<text x="1134" y="263" font-size="13" fill="#b8bcc4">l'ampli est allumé</text>
+<circle cx="1102" cy="690" r="20" fill="#111" stroke="#e9ecef" stroke-width="4"/>
+<circle cx="1102" cy="690" r="7" fill="#000"/>
+<text x="1134" y="684" font-size="18" font-weight="700" fill="#fff">IR In</text>
+<text x="1134" y="706" font-size="13" fill="#b8bcc4">jack 3,5 mm</text>
+<text x="1134" y="723" font-size="13" fill="#b8bcc4">commandes</text>
+<rect x="888" y="140" width="104" height="180" rx="14" fill="#2c2c2e"/>
+<text x="940" y="228.0" font-size="13" fill="#e5e5ea" text-anchor="middle">jack 3,5 mm</text>
+<text x="940" y="246.0" font-size="13" fill="#e5e5ea" text-anchor="middle">vers bornier</text>
+<rect x="992" y="218" width="38" height="24" fill="url(#metal)" stroke="#7d848d"/>
+<rect x="1030" y="218" width="6" height="24" fill="#1d1d1f"/>
+<path d="M1036,218 h12 l8,12 l-8,12 h-12 z" fill="url(#metal)" stroke="#7d848d"/>
+<path d="M1058,230 H1072" stroke="#9aa3b2" stroke-width="2.5" stroke-dasharray="6 6"/>
+<path d="M1066,223 l12,7 -12,7 z" fill="#9aa3b2"/>
+<circle cx="888" cy="172" r="9" fill="url(#metal)" stroke="#7d848d"/>
+<path d="M883,167 l10,10" stroke="#555b63" stroke-width="2"/>
+<text x="904" y="177" font-size="13" font-weight="700" fill="#e5e5ea">− manchon</text>
+<circle cx="888" cy="288" r="9" fill="url(#metal)" stroke="#7d848d"/>
+<path d="M883,283 l10,10" stroke="#555b63" stroke-width="2"/>
+<text x="904" y="293" font-size="13" font-weight="700" fill="#ff8a8f">+ pointe</text>
+<rect x="888" y="620" width="104" height="140" rx="14" fill="#2c2c2e"/>
+<text x="940" y="688.0" font-size="13" fill="#e5e5ea" text-anchor="middle">jack 3,5 mm</text>
+<text x="940" y="706.0" font-size="13" fill="#e5e5ea" text-anchor="middle">mono (TS)</text>
+<rect x="992" y="678" width="38" height="24" fill="url(#metal)" stroke="#7d848d"/>
+<rect x="1030" y="678" width="6" height="24" fill="#1d1d1f"/>
+<path d="M1036,678 h12 l8,12 l-8,12 h-12 z" fill="url(#metal)" stroke="#7d848d"/>
+<path d="M1058,690 H1072" stroke="#9aa3b2" stroke-width="2.5" stroke-dasharray="6 6"/>
+<path d="M1066,683 l12,7 -12,7 z" fill="#9aa3b2"/>
+<circle cx="888" cy="652" r="9" fill="url(#metal)" stroke="#7d848d"/>
+<path d="M883,647 l10,10" stroke="#555b63" stroke-width="2"/>
+<text x="904" y="657" font-size="13" font-weight="700" fill="#ffb27a">pointe</text>
+<circle cx="888" cy="728" r="9" fill="url(#metal)" stroke="#7d848d"/>
+<path d="M883,723 l10,10" stroke="#555b63" stroke-width="2"/>
+<text x="904" y="733" font-size="13" font-weight="700" fill="#e5e5ea">manchon</text>
+<path d="M428,538 L428,636 Q428,652 444,652 L888,652" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M332,538 L332,712 Q332,728 348,728 L888,728" fill="none" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="658.0" y="638" font-size="16" font-weight="700" fill="#ff7a1a" text-anchor="middle">D4 → pointe</text>
+<text x="658.0" y="714" font-size="16" font-weight="700" fill="#1d1d1f" text-anchor="middle">GND → manchon</text>
+<path d="M332,382 L332,188 Q332,172 348,172 L888,172" fill="none" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M888,288 L640,288" fill="none" stroke="#e5484d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,288 L572,288 Q556,288 556,304 L556,382" fill="none" stroke="#8e5cf7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640,288 L640,172" fill="none" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(830,288)"><rect x="-22.0" y="-9.0" width="44" height="18" rx="9" fill="#e8d5a8" stroke="#b89b5e" stroke-width="1.5"/><rect x="-14" y="-8.0" width="4" height="16" fill="#7a4a1f"/><rect x="-7" y="-8.0" width="4" height="16" fill="#1d1d1f"/><rect x="0" y="-8.0" width="4" height="16" fill="#d93025"/><rect x="11" y="-8.0" width="4" height="16" fill="#c9a227"/></g>
+<g transform="translate(778,288)"><rect x="-22.0" y="-9.0" width="44" height="18" rx="9" fill="#e8d5a8" stroke="#b89b5e" stroke-width="1.5"/><rect x="-14" y="-8.0" width="4" height="16" fill="#7a4a1f"/><rect x="-7" y="-8.0" width="4" height="16" fill="#1d1d1f"/><rect x="0" y="-8.0" width="4" height="16" fill="#d93025"/><rect x="11" y="-8.0" width="4" height="16" fill="#c9a227"/></g>
+<g transform="translate(726,288)"><rect x="-22.0" y="-9.0" width="44" height="18" rx="9" fill="#e8d5a8" stroke="#b89b5e" stroke-width="1.5"/><rect x="-14" y="-8.0" width="4" height="16" fill="#7a4a1f"/><rect x="-7" y="-8.0" width="4" height="16" fill="#1d1d1f"/><rect x="0" y="-8.0" width="4" height="16" fill="#d93025"/><rect x="11" y="-8.0" width="4" height="16" fill="#c9a227"/></g>
+<g transform="translate(674,288)"><rect x="-22.0" y="-9.0" width="44" height="18" rx="9" fill="#e8d5a8" stroke="#b89b5e" stroke-width="1.5"/><rect x="-14" y="-8.0" width="4" height="16" fill="#7a4a1f"/><rect x="-7" y="-8.0" width="4" height="16" fill="#1d1d1f"/><rect x="0" y="-8.0" width="4" height="16" fill="#d93025"/><rect x="11" y="-8.0" width="4" height="16" fill="#c9a227"/></g>
+<text x="752" y="322" font-size="14" fill="#1d1d1f" font-weight="600" text-anchor="middle">4 × 1 kΩ en série</text>
+<g transform="translate(640,230.0) rotate(90)"><rect x="-22.0" y="-9.0" width="44" height="18" rx="9" fill="#e8d5a8" stroke="#b89b5e" stroke-width="1.5"/><rect x="-14" y="-8.0" width="4" height="16" fill="#7a4a1f"/><rect x="-7" y="-8.0" width="4" height="16" fill="#1d1d1f"/><rect x="0" y="-8.0" width="4" height="16" fill="#d93025"/><rect x="11" y="-8.0" width="4" height="16" fill="#c9a227"/></g>
+<text x="660" y="235.0" font-size="14" fill="#1d1d1f" font-weight="600">1 kΩ</text>
+<circle cx="640" cy="288" r="8" fill="#8e5cf7" stroke="#fff" stroke-width="2.5"/>
+<circle cx="640" cy="172" r="8" fill="#1d1d1f" stroke="#fff" stroke-width="2.5"/>
+<text x="486.0" y="158" font-size="16" font-weight="700" fill="#1d1d1f" text-anchor="middle">GND → manchon (masse commune)</text>
+<text x="540" y="341.0" font-size="16" font-weight="700" fill="#8e5cf7" text-anchor="end">D33 : 2,4 V au plus</text>
+<text x="764.0" y="266" font-size="15" font-weight="700" fill="#e5484d" text-anchor="middle">+ 12 V</text>
+<rect x="40" y="826" width="590" height="150" rx="18" fill="#f5f5f7"/>
+<text x="64" y="864" font-size="18" font-weight="700" fill="#1d1d1f">Jack 1 · IR In : les commandes</text>
+<text x="64" y="896" font-size="15" fill="#1d1d1f">D4 sur la pointe, GND sur le manchon, aucun composant.</text>
+<text x="64" y="922" font-size="15" fill="#6e6e73">RC5 modulé à 36 kHz : 3,3 V pendant les impulsions, 0 V au repos.</text>
+<text x="64" y="948" font-size="15" fill="#6e6e73">Environ 11 mA en crête, sous la limite de 40 mA d'une broche.</text>
+<rect x="650" y="826" width="610" height="150" rx="18" fill="#f5f5f7"/>
+<text x="674" y="864" font-size="18" font-weight="700" fill="#1d1d1f">Jack 2 · Trigger Out : l'état réel</text>
+<text x="674" y="896" font-size="15" fill="#1d1d1f">Pointe : 4 × 1 kΩ en série jusqu'à D33, puis 1 kΩ de D33 à GND.</text>
+<text x="674" y="922" font-size="15" fill="#6e6e73">D33 ne voit qu'un cinquième de la tension : 12 V donne 2,4 V.</text>
+<text x="674" y="948" font-size="15" fill="#6e6e73">Manchon au GND de l'ESP32 : sans ce fil, D33 lit toujours 0 V.</text>
+</svg>
