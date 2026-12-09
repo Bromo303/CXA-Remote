@@ -412,6 +412,7 @@
   const MESURES = [
     [/temp.rature esp32|temperature_esp32/i, "Température de l'ESP32", (v) => v.toFixed(0) + " °C"],
     [/tension trigger|tension_trigger/i, "Tension Trigger Out de l'ampli", (v) => v.toFixed(1) + " V"],
+    [/signal wi.?fi|wifi_signal/i, "Signal Wi-Fi de l'ESP32", (v) => v.toFixed(0) + " dBm"],
   ];
   function mesure(cle, v) {
     const i = MESURES.findIndex(([re]) => re.test(cle));

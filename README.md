@@ -127,6 +127,7 @@ Si l'Apple TV ne répond pas en 30 secondes (éteinte, autre réseau), la recher
 
 - Le bit de bascule RC5 change à chaque appui ; les trames d'un même appui sont identiques.
 - Rien n'est envoyé à l'ampli au démarrage de l'ESP32.
+- Wi-Fi toujours éveillé (`power_save_mode: none`) : avec la veille modem par défaut de l'ESP32, chaque paquet attend son réveil (130 à 470 ms de latence mesurée, avec des pertes) ; éveillé, il répond en 10 à 35 ms. La page et l'Apple TV réagissent plus vite. **Journal et système** affiche le **Signal Wi-Fi de l'ESP32** : vers -60 dBm, c'est bon ; à -75 dBm ou moins, rapprochez l'ESP32 de la box.
 - État réel : `Tension Trigger Out` (ADC sur GPIO33, ×5) donne `Ampli allumé` au-dessus de 3 V, qui met à jour la tuile HomeKit. 8 s après un ordre marche ou veille, la tuile reprend l'état lu (si l'ampli n'a pas réagi, elle ne reste pas sur un état faux). Tant que Trigger Out n'a jamais été vu à 12 V, la tuile suit les ordres envoyés.
 - Si vous modifiez la structure HomeKit (services, entrées…), augmentez `fw_rev` dans `homekit_base > meta` : c'est ce qui indique à l'iPhone de relire l'appareil.
 

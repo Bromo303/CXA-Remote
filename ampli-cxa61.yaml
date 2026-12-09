@@ -75,6 +75,9 @@ logger:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  # Toujours éveillé : en veille modem (le défaut sur ESP32), chaque paquet attend le réveil de
+  # l'ESP32 (130 à 470 ms mesurés, avec des pertes) ; éveillé, il répond en 10 à 35 ms.
+  power_save_mode: none
   # Si le Wi-Fi ne répond pas, l'ESP32 crée son propre réseau
   # « Ampli-CXA61 Secours » pour reconfigurer le Wi-Fi depuis l'iPhone.
   ap:
@@ -294,6 +297,12 @@ sensor:
   - platform: internal_temperature
     name: "Température ESP32"
     update_interval: 60s
+
+  # Force du Wi-Fi reçu par l'ESP32 : vers -60 dBm, bon ; -75 dBm ou moins, des paquets se perdent.
+  - platform: wifi_signal
+    name: "Signal Wi-Fi"
+    update_interval: 60s
+    entity_category: diagnostic
 
 # Apple TV -> Ampli : l'ampli s'allume et se met en veille avec l'Apple TV.
 # Coupé, l'ESP32 ne se connecte pas du tout à l'Apple TV (mémoire rendue).
