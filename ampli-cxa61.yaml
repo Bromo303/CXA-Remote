@@ -38,6 +38,7 @@ esphome:
   includes:
     - ir_cxa.h
     - tv_homekit.h
+    - wifi_radio.h         # norme radio Wi-Fi de l'ESP32 (802.11n, g ou b)
     - atv_companion.h      # Apple TV -> Ampli (synchro depuis la page web)
   on_boot:
     priority: 600
@@ -163,6 +164,15 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
+          // Norme radio choisie (« Wi-Fi : norme radio »), jamais pendant une synchro Apple TV.
+          // Si la box la refuse (90 s sans Wi-Fi), retour en 802.11n.
+          const auto n = id(wifi_norme).active_index();
+          if (wifi_radio::seconde(wifi::global_wifi_component->is_connected(), n.has_value() ? (int) *n : 0,
+                                  atv::synchro_en_cours()) == 0) {
+            auto appel = id(wifi_norme).make_call();
+            appel.set_option("802.11n (normal)");
+            appel.perform();
+          }
           atv::entretenir(id(atv_suivre).state, wifi::global_wifi_component->is_connected());
           if (atv::vient_d_etre_appairee.exchange(false)) id(atv_suivre).turn_on();
   # Relevé de plantage (s'il y en a un) recopié dans le journal de la page : 15 fois au plus
@@ -322,6 +332,23 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
     entity_category: config
+
+# Norme radio Wi-Fi de l'ESP32 (voir wifi_radio.h). Si l'ESP32 perd des paquets avec votre box
+# alors que vos autres appareils non, essayez 802.11g. Changement sans reflasher :
+#   curl -X POST "http://ampli-cxa61.local/select/Wi-Fi%20%3A%20norme%20radio/set?option=802.11g"
+select:
+  - platform: template
+    id: wifi_norme
+    name: "Wi-Fi : norme radio"
+    icon: mdi:wifi-cog
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - "802.11n (normal)"
+      - "802.11g"
+      - "802.11b"
+    initial_option: "802.11n (normal)"
 
 # Code à 4 chiffres affiché par l'Apple TV pendant la synchro (tapé sur la page)
 text:

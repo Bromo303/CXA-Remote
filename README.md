@@ -128,6 +128,7 @@ Si l'Apple TV ne répond pas en 30 secondes (éteinte, autre réseau), la recher
 - Le bit de bascule RC5 change à chaque appui ; les trames d'un même appui sont identiques.
 - Rien n'est envoyé à l'ampli au démarrage de l'ESP32.
 - Wi-Fi toujours éveillé (`power_save_mode: none`) : avec la veille modem par défaut de l'ESP32, chaque paquet attend son réveil (130 à 470 ms de latence mesurée, avec des pertes) ; éveillé, il répond en 10 à 35 ms. La page et l'Apple TV réagissent plus vite. **Journal et système** affiche le **Signal Wi-Fi de l'ESP32** : vers -60 dBm, c'est bon ; à -75 dBm ou moins, rapprochez l'ESP32 de la box.
+- Norme radio réglable (`wifi_radio.h`, réglage **Wi-Fi : norme radio**) : 802.11n (par défaut), 802.11g ou 802.11b. Avec certaines box, l'ESP32 perd des paquets par vagues en 802.11n alors que les autres appareils ne perdent rien ; chez l'auteur, le 802.11g a divisé les pertes par 3 à 4 (de 15-21 % à 4-5 %). Le changement se fait sans reflasher, au prix d'une reconnexion de quelques secondes : `curl -X POST "http://ampli-cxa61.local/select/Wi-Fi%20%3A%20norme%20radio/set?option=802.11g"`. Si la box refuse la norme choisie, l'ESP32 revient seul en 802.11n au bout de 90 s.
 - État réel : `Tension Trigger Out` (ADC sur GPIO33, ×5) donne `Ampli allumé` au-dessus de 3 V, qui met à jour la tuile HomeKit. 8 s après un ordre marche ou veille, la tuile reprend l'état lu (si l'ampli n'a pas réagi, elle ne reste pas sur un état faux). Tant que Trigger Out n'a jamais été vu à 12 V, la tuile suit les ordres envoyés.
 - Si vous modifiez la structure HomeKit (services, entrées…), augmentez `fw_rev` dans `homekit_base > meta` : c'est ce qui indique à l'iPhone de relire l'appareil.
 
@@ -156,6 +157,7 @@ Si l'Apple TV ne répond pas en 30 secondes (éteinte, autre réseau), la recher
 | `ir_cxa.h` | émission RC5 à 36 kHz sur GPIO4 |
 | `tv_homekit.h` | appareil HomeKit unique de type Téléviseur (marche, entrées, volume, muet) |
 | `atv_companion.h` | liaison avec l'Apple TV (synchro, veille et réveil) |
+| `wifi_radio.h` | norme radio Wi-Fi de l'ESP32 (802.11n, g ou b) |
 | `ui.js` | page web « CXA Remote » embarquée dans le firmware, avec son icône d'écran d'accueil |
 | `secrets.example.yaml` | modèle de `secrets.yaml` (valeurs factices) |
 | `docs/schema-montage.svg` | schéma de câblage (IR In et Trigger Out) |

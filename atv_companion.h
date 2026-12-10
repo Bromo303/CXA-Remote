@@ -460,7 +460,7 @@ class Session {
       FD_ZERO(&w);
       FD_SET(fd, &w);
       struct timeval tv = {5, 0};
-      if (select(fd + 1, nullptr, &w, nullptr, &tv) <= 0) { fermer(); return false; }
+      if (::select(fd + 1, nullptr, &w, nullptr, &tv) <= 0) { fermer(); return false; }
       int err = 0;
       socklen_t l = sizeof(err);
       getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &l);
@@ -570,7 +570,7 @@ class Session {
     FD_ZERO(&rd);
     FD_SET(fd, &rd);
     struct timeval tv = {delai_ms / 1000, (delai_ms % 1000) * 1000};
-    int s = select(fd + 1, &rd, nullptr, nullptr, &tv);
+    int s = ::select(fd + 1, &rd, nullptr, nullptr, &tv);
     if (s < 0) return errno == EINTR ? 0 : -1;
     if (s == 0) return 0;
     uint8_t b[512];
@@ -592,8 +592,12 @@ inline bool attendre(Session &s, uint8_t voulu, Octets &donnees, int delai_ms) {
   return false;
 }
 
-// Vérification d'appairage (« pair-verify ») puis passage en trames chiffrées
+// Vérification d'appairage (« pair-verify ») puis passage en trames chiffrées.
+// verif_refusee : vrai seulement si l'Apple TV a vraiment refusé nos identifiants. Une coupure
+// réseau (pas de réponse, envoi raté) n'est pas un refus : on réessaie comme d'habitude.
+inline bool verif_refusee = false;
 inline bool verifier(Session &s, const Identifiants &id) {
+  verif_refusee = false;
   uint8_t sk[32], pk[32];
   randombytes_buf(sk, 32);
   crypto_scalarmult_base(pk, sk);
@@ -617,7 +621,11 @@ inline bool verifier(Session &s, const Identifiants &id) {
   if (lo.erreur || !pd || pd->type != Valeur::DONNEES) return false;
   const uint8_t *pdd = (const uint8_t *) pd->octets.data();
   Octets cle_atv, chiffre, err;
-  if (tlv_lire(pdd, pd->octets.size(), T_ERREUR, err)) { ATV_LOGW("Vérification refusée par l'Apple TV"); return false; }
+  if (tlv_lire(pdd, pd->octets.size(), T_ERREUR, err)) {
+    ATV_LOGW("Vérification refusée par l'Apple TV");
+    verif_refusee = true;
+    return false;
+  }
   if (!tlv_lire(pdd, pd->octets.size(), T_CLE, cle_atv) || cle_atv.size() != 32 ||
       !tlv_lire(pdd, pd->octets.size(), T_CHIFFRE, chiffre) || chiffre.size() < 16)
     return false;
@@ -633,6 +641,7 @@ inline bool verifier(Session &s, const Identifiants &id) {
   if (crypto_aead_chacha20poly1305_ietf_decrypt(clair.data(), &cl, nullptr, chiffre.data(), chiffre.size(), nullptr,
                                                 0, n, cle_session) != 0) {
     ATV_LOGW("Vérification : message de l'Apple TV illisible");
+    verif_refusee = true;
     return false;
   }
   Octets ident, sig;
@@ -646,6 +655,7 @@ inline bool verifier(Session &s, const Identifiants &id) {
   info.insert(info.end(), pk, pk + 32);
   if (crypto_sign_verify_detached(sig.data(), info.data(), info.size(), id.ltpk) != 0) {
     ATV_LOGW("Signature de l'Apple TV invalide");
+    verif_refusee = true;
     return false;
   }
 
@@ -681,6 +691,7 @@ inline bool verifier(Session &s, const Identifiants &id) {
     if (pd2 && pd2->type == Valeur::DONNEES &&
         tlv_lire((const uint8_t *) pd2->octets.data(), pd2->octets.size(), T_ERREUR, err)) {
       ATV_LOGW("Appairage refusé par l'Apple TV");
+      verif_refusee = true;
       return false;
     }
   }
@@ -1550,7 +1561,7 @@ inline void boucle() {
       if (!s.connecter(ip.c_str(), port)) {
         etat = INTROUVABLE;
       } else if (miette(32), !verifier(s, id)) {
-        etat = REFUS;
+        etat = verif_refusee ? REFUS : INTROUVABLE;  // une coupure réseau n'est pas un refus
       } else if (miette(33), !ouvrir_session(s, id)) {
         etat = INTROUVABLE;
       } else {
