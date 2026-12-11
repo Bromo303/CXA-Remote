@@ -1,10 +1,22 @@
 # CXA Remote
 
+**Cambridge Audio CXA61 / CXA81 dans HomeKit, Siri et avec l'Apple TV, grâce à un seul ESP32 sous ESPHome.**<br>
+*Cambridge Audio CXA61 / CXA81 amplifier in Apple HomeKit, Siri and with your Apple TV, using a single ESP32 running ESPHome. [Read in English](#in-english).*
+
+[![ESPHome](https://img.shields.io/badge/ESPHome-2026.1.5%2B-000000?logo=esphome&logoColor=white)](https://esphome.io)
+[![ESP32](https://img.shields.io/badge/ESP32-ESP--IDF-E7352C?logo=espressif&logoColor=white)](https://www.espressif.com/en/products/socs/esp32)
+[![Apple HomeKit](https://img.shields.io/badge/Apple%20HomeKit-native-000000?logo=apple&logoColor=white)](#ce-que-ça-fait)
+[![Apple TV](https://img.shields.io/badge/Apple%20TV-sync-000000?logo=apple&logoColor=white)](#lampli-suit-lapple-tv)
+[![Cambridge Audio](https://img.shields.io/badge/Cambridge%20Audio-CXA61%20%C2%B7%20CXA81-3a3a3a)](#compatibilité)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
 <img src="docs/icone.png" alt="Icône CXA Remote" width="96" align="right">
 
-Commander un amplificateur **Cambridge Audio CXA61** (et, en principe, toute la série CXA) depuis **HomeKit** (app Maison, Siri, Centre de contrôle) avec un simple **ESP32**, sans Home Assistant ni pont supplémentaire.
+Commander un amplificateur **Cambridge Audio CXA61** (et, en principe, toute la série CXA) depuis **HomeKit** (app Maison, Siri, Centre de contrôle) avec un simple **ESP32**, sans Home Assistant, Homebridge ni pont supplémentaire : l'iPhone s'appaire directement avec l'ESP32.
 
 L'ESP32 se branche sur la prise **IR In** à l'arrière de l'ampli et envoie les mêmes codes RC5 que la télécommande d'origine. Un second jack, facultatif, lit la prise **Trigger Out** pour savoir si l'ampli est vraiment allumé. La télécommande et l'Apple TV continuent de fonctionner normalement.
+
+<p align="center"><img src="docs/apercu-page.png" alt="Page web CXA Remote sur iPhone" width="320"></p>
 
 ## Ce que ça fait
 
@@ -17,8 +29,6 @@ L'ESP32 se branche sur la prise **IR In** à l'arrière de l'ampli et envoie les
 - **État réel** (avec le second jack dans Trigger Out) : si l'ampli est allumé ou mis en veille par sa télécommande, son bouton ou l'Apple TV, la tuile HomeKit et la page web suivent.
 - **Page web** intégrée (`http://ampli-cxa61.local`), pensée pour l'iPhone : fond noir, halo « aurore » autour de l'ampli quand il est allumé, touches façon Centre de contrôle, code d'appairage HomeKit. Elle s'ajoute à l'écran d'accueil comme une app, avec sa propre icône (Safari → Partager → **Sur l'écran d'accueil**).
 - **Mises à jour par Wi-Fi** (OTA) après le premier flash par USB.
-
-<p align="center"><img src="docs/apercu-page.png" alt="Page web CXA Remote sur iPhone" width="320"></p>
 
 ## Compatibilité
 
@@ -166,6 +176,30 @@ Si l'Apple TV ne répond pas en 30 secondes (éteinte, autre réseau), la recher
 | `LICENSE` | licence MIT |
 
 HomeKit repose sur [HAP-ESPHome](https://github.com/rednblkx/HAP-ESPHome).
+
+## In English
+
+**CXA Remote** is ESPHome firmware for an ESP32 that turns a **Cambridge Audio CXA61** integrated amplifier (and very likely the **CXA81**, **CXA81 Mk II**, **CXA60** and **CXA80**) into a native **Apple HomeKit** accessory. No Home Assistant, no Homebridge, no hub: the iPhone pairs with the ESP32 directly.
+
+What you get:
+
+- **HomeKit and Siri**: a single "Television" accessory. Power on / standby from the tile, scenes and Siri; the 10 inputs (A1 to A4, D1 to D3, USB, Bluetooth, MP3), which you can rename or hide; volume up / down and mute from the iPhone's **Control Center remote**; plus momentary **Volume Up / Volume Down** buttons for scenes and Shortcuts.
+- **The amp follows your Apple TV**: it turns on when the Apple TV wakes up and goes to standby when it sleeps, in about one second. It uses Apple's Companion protocol (the iPhone Remote app's protocol, ported to C++ from [pyatv](https://github.com/postlund/pyatv)), paired once from the web page with the 4-digit code shown on the TV. Tested with an Apple TV 4K (2nd generation).
+- **Real power state** (optional): a second jack reads the amp's 12 V **Trigger Out**, so HomeKit stays right when you use the original remote, the front button or the Apple TV.
+- **iPhone web app** at `http://ampli-cxa61.local`: dark "aurora" design, Control Center style keys, HomeKit setup code; add it to your Home Screen with its own icon. Over-the-air (OTA) updates after the first USB flash.
+
+How it works: the ESP32 drives the amp's rear **IR In** jack directly (GPIO4 to the tip, GND to the sleeve of a 3.5 mm mono plug, no resistor) and sends Cambridge Audio's **RC5** infrared codes on a 36 kHz carrier, the same codes as the original remote (see the codes table above). The original remote and the front panel keep working. Wiring diagram: [`docs/schema-montage.svg`](docs/schema-montage.svg).
+
+Quick start:
+
+1. Install [ESPHome](https://esphome.io) 2026.1.5 or newer.
+2. Copy `secrets.example.yaml` to `secrets.yaml` and fill in your Wi-Fi, passwords and **your own** HomeKit setup code (`XXX-XX-XXX`).
+3. Flash over USB: `esphome run ampli-cxa61.yaml`. Without the Trigger Out jack, set `trigger_out: "false"` in `ampli-cxa61.yaml` first.
+4. In the Home app: **Add Accessory → More options → Ampli CXA61**, then enter your code (it is also shown on the ESP32's web page).
+
+Hardware: any ESP32 dev board (tested with an ESP-WROOM-32D DevKit), a 3.5 mm mono jack cable, a 5 V USB power supply; for the real power state, a second 3.5 mm jack and five 1 kΩ resistors.
+
+The web page and the rest of this README are in French. Issues in English are welcome, especially reports from other Cambridge Audio models: what works and what does not.
 
 ## Licence
 
